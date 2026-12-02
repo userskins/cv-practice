@@ -103,11 +103,25 @@ def scratches_image(image):
     noise = np.random.randint(-25, 26, image.shape)
     result = np.clip(result.astype(int) + noise, 0, 255).astype(np.uint8)
 
-    for _ in range(25):
+    for _ in range(80):
         x = np.random.randint(0, width)
-        y1 = np.random.randint(0, height)
-        y2 = min(height - 1, y1 + np.random.randint(30, 120))
-        cv2.line(result, (x, y1), (x, y2), (230, 230, 230), 1)
+        y = np.random.randint(0, height)
+        length = np.random.randint(20, 120)
+        bend = np.random.randint(-20, 21)
+        points = []
+
+        for step in range(6):
+            point_x = np.clip(x + bend * np.sin(np.pi * step / 5) + np.random.randint(-4, 5), 0, width - 1)
+            point_y = min(height - 1, y + length * step // 5)
+            points.append([int(point_x), point_y])
+
+        color = int(np.random.randint(175, 241))
+        cv2.polylines(result, [np.array(points, dtype=np.int32)], False, (color, color, color), 1)
+
+    for y in range(height):
+        for x in range(width):
+            distance = ((x - width / 2) / (width / 2)) ** 2 + ((y - height / 2) / (height / 2)) ** 2
+            result[y, x] = result[y, x] * (1 - 0.25 * min(1, distance / 2))
 
     return result
 
@@ -124,7 +138,7 @@ def neon_image(image):
             bottom = int(gray[y + 1, x][0])
             difference = abs(pixel - right) + abs(pixel - bottom)
 
-            if difference > 50:
+            if difference > 20:
                 result[y, x] = [255, 0, 255]
             else:
                 result[y, x] = image[y, x] * 0.25
